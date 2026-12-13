@@ -16,6 +16,7 @@ LIB := build/libfastr.a
 
 test: $(TOBJS) | lib
 	$(CC) $(TFLAGS) $^ -Lbuild -lfastr -lcunit -o build/test
+	build/test
 
 lib: $(LIB)
 
