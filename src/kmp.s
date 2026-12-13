@@ -50,8 +50,46 @@ _kmp:
     xor rcx, rcx # i
     xor rdi, rdi # j
 
-    # cycle
+loop1:
+    # i < n
+    cmp rcx, r12
+    jge done
 
+    # text[i] == pattern[j]
+    mov r9, [r14+rcx]
+    cmp r9, [r15+rdi]
+    jne noteq1
+
+    inc rcx
+    inc rdi
+noteq1:
+    # j == m
+    cmp rdi, r13
+    jne noteq2
+
+    mov rax, rcx
+    sub rax, rdi
+    jmp done
+noteq2:
+    # i < n and text[i] != pattern[j]
+    cmp rcx, r12
+    jge loop1
+
+    cmp r9, [r15+rdi]
+    jeq loop1
+
+    # j != 0
+    cmp rdi, 0
+    je eq1
+
+    # j = lps[j - 1]
+    mov rdi, [rsp+rcx*4-4]
+    jmp loop1
+eq1:
+    inc rcx
+    jmp loop1
+
+done:
     add rsp, r8    # free lsp
 
     pop r15
