@@ -6,19 +6,58 @@
 # rdi = "text"
 # rsi = "pattern"
 _kmp:
-    mov r8, rdi     # save text
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+
+    mov r14, rdi    # save text
+    mov r15, rsi    # save pattern
 
     call _strlen    # strlen("text")
-    mov r9, rax
+    mov r12, rax
+
+    mov rdi, r15
     call _strlen    # strlen("pattern")
-    mov r10, rax
+    mov r13, rax
 
-_exit_0:
-    mov rax, 60
-    xor rdi, rdi
-    syscall
+    # lps[] = m*4
+    lea r8, [r13*4 + 15]   # m*4 + 15
+    and r8, -16     # округление вверх
+    sub rsp, r8    # lsp = m*4
+    # end lps[] = m*4
 
-_exit_1:
-    mov rax, 60
-    mov rdi, -1
-    syscall
+    # lps = [0]
+    xor eax, eax
+    mov rdi, rsp
+    mov rcx, r13
+    rep stosd       # lsp = [0,.,0]
+    # end lps = [0]
+
+    # lps call
+    mov rdi, r15
+    mov rsi, r13
+    mov rdx, rsp
+
+    push r8
+    sub rsp, 8
+    call _lps       # compute_lps(pattern, m, lps)
+    add rsp, 8
+    pop r8
+    # end lps call
+
+    xor rcx, rcx # i
+    xor rdi, rdi # j
+
+    # cycle
+
+    add rsp, r8    # free lsp
+
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+
+    ret
