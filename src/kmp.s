@@ -56,8 +56,8 @@ loop1:
     jge done
 
     # text[i] == pattern[j]
-    mov r9, [r14+rcx]
-    cmp r9, [r15+rdi]
+    movzx r9d, byte ptr [r14+rcx]
+    cmp r9b, byte ptr [r15+rdi]
     jne noteq1
 
     inc rcx
@@ -75,22 +75,24 @@ noteq2:
     cmp rcx, r12
     jge loop1
 
-    cmp r9, [r15+rdi]
-    jeq loop1
+    movzx r9d, byte ptr [r14+rcx]
+    movzx r10d, byte ptr [r15+rdi]
+    cmp r9d, r10d
+    je loop1
 
     # j != 0
     cmp rdi, 0
     je eq1
 
     # j = lps[j - 1]
-    mov rdi, [rsp+rcx*4-4]
+    mov edi, dword ptr [rsp+rdi*4-4]
     jmp loop1
 eq1:
     inc rcx
     jmp loop1
 
 done:
-    add rsp, r8    # free lsp
+    add rsp, r8    # free lps
 
     pop r15
     pop r14
