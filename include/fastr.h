@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 
-size_t fastmem(char* text, char* pattern);
+size_t fastr(char* text, char* pattern);
 
 
 #endif

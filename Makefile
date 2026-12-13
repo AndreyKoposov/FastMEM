@@ -1,23 +1,41 @@
-BUILD	:= build
-SRCS 	:= $(wildcard src/*.s)
-BINS 	:= $(patsubst src/%.s,${BUILD}/%,$(SRCS))
+CC 		?= gcc
+CFLAGS  ?= -Wall -Wextra -O2 -Wpedantic -Iinclude
+TFLAGS  := -Wall -Wextra -O0 -Wpedantic -Iinclude -Itests -g
 
-run:
-	build/f256 ${path}
+SRCS_C  := $(wildcard src/*.c)
+SRCS_S  := $(wildcard src/*.s)
+SRCS_T  := $(wildcard tests/*.c)
+TESTS   := $(wildcard tests/*.c)
+OBJS    := $(patsubst src/%.c,build/%.o,$(SRCS_C)) \
+          $(patsubst src/%.s,build/%.o,$(SRCS_S))
+TOBJS   := $(patsubst tests/%.c,build/%.o,$(SRCS_T))
 
-strace:
-	strace build/f256 ${path}
+LIB := build/libfastr.a
 
-all: $(BINS)
-	ld -o ${BUILD}/f256 $(addsuffix .o,$^)
+.PHONY: lib clean test
 
-${BUILD}/%: src/%.s | build
-	as -o $@.o $<
+test: $(TOBJS) | lib
+	$(CC) $(TFLAGS) $^ -Lbuild -lfastr -lcunit -o build/test
+
+lib: $(LIB)
+
+$(LIB): $(OBJS)
+	ar rcs $@ $^
+
+# Исходные файлы C
+build/%.o: src/%.c | build
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+# Исходные файлы ASM
+build/%.o: src/%.s | build
+	as -o $@ $<
+
+# Исходные файлы тестов
+build/%.o: tests/%.c | build
+	$(CC) $(TFLAGS) -c -o $@ $<
 
 build:
-	mkdir -p ${BUILD}
+	mkdir -p build
 
 clean:
-	rm -rf ${BUILD}
-
-.PHONY: all clean run strace
+	rm -rf build
